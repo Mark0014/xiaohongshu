@@ -1,0 +1,1 @@
+{"name": "doubao-image-generator", "version": "1.0.0", "description": "豆包AI发送工具（APP 版）- 在已登录豆包的 Windows APP 中自动新建会话、上传参考图、填入提示词并发送", "main": "server.js", "scripts": {"start": "node server.js", "dev": "node server.js"}, "dependencies": {"express": "^4.18.2", "multer": "^1.4.5-lts.1", "playwright": "^1.40.0", "uuid": "^9.0.0"}}

@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐰 豆包AI发送工具（APP 版） - Longlongtu</title>
+    <style>
+        :root {
+            --bg-primary: #FAF6F1;
+            --bg-card: #FFFFFF;
+            --text-primary: #2D2D2D;
+            --text-secondary: #8B7355;
+            --accent-blue: #5B9BD5;
+            --accent-cream: #F5EDE3;
+            --border-color: #E8DFD5;
+            --shadow: 0 2px 12px rgba(139, 115, 85, 0.08);
+            --radius: 14px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--bg-card);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-blue), #7EC8E3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .logo-text h1 { font-size: 18px; font-weight: 700; }
+        .logo-text span { font-size: 12px; color: var(--text-secondary); }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .auth-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            background: var(--accent-cream);
+            color: var(--text-secondary);
+        }
+
+        .auth-status.authenticated {
+            background: rgba(82, 196, 26, 0.1);
+            color: #52c41a;
+        }
+
+        .auth-status .auth-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .auth-status.authenticated .auth-dot { background: #52c41a; }
+
+        .btn-text {
+            padding: 5px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-text:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .url-fetch-section {
+            margin-bottom: 16px;
+        }
+
+        .url-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .url-input-row .btn-text {
+            white-space: nowrap;
+            margin: 0;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 32px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-primary);
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: rgba(91, 155, 213, 0.04);
+        }
+
+        .drop-zone .icon { font-size: 32px; margin-bottom: 8px; display: block; }
+
+        .image-preview-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .template-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .template-select {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-card);
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .prompt-textarea {
+            width: 100%;
+            min-height: 280px;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.7;
+            resize: vertical;
+            font-family: inherit;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .prompt-textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent-blue);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 14px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #4A8AC4;
+        }
+
+        .btn-primary:disabled {
+            background: #A0C4E8;
+            cursor: not-allowed;
+        }
+
+        .progress-section {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--accent-cream);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-blue);
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .result-item {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+
+        .result-item img {
+            width: 100%;
+            aspect-ratio: 9/16;
+            object-fit: cover;
+            display: block;
+        }
+
+        .result-item .actions {
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-small {
+            padding: 5px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: white;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-small:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .archive-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .archive-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .archive-item:hover {
+            border-color: var(--accent-blue);
+            background: rgba(91, 155, 213, 0.04);
+        }
+
+        .archive-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .archive-item-time {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .archive-item-counts {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .archive-item-prompt {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .archive-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .archive-detail-grid img {
+            width: 100%;
+            aspect-ratio: 9/16;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .archive-empty {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .empty-tip {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .edge-cdp-hint {
+            display: none;
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            margin: 16px 24px 0;
+            max-width: 1300px;
+            font-size: 13px;
+            color: #d48806;
+            line-height: 1.6;
+        }
+
+        .edge-cdp-hint.show { display: block; }
+
+        .edge-cdp-hint code {
+            background: rgba(0,0,0,0.04);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+            word-break: break-all;
+        }
+
+        .edge-cdp-hint .hint-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            width: 420px;
+            max-width: 90%;
+            box-shadow: var(--shadow);
+        }
+
+        .modal h3 { margin-bottom: 16px; font-size: 16px; }
+
+        .modal input, .modal textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .modal textarea { min-height: 100px; resize: vertical; }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .image-lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            padding: 24px;
+        }
+
+        .image-lightbox-overlay.active { display: flex; }
+
+        .image-lightbox {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .image-lightbox img {
+            max-width: 100%;
+            max-height: 78vh;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            background: #000;
+        }
+
+        .image-lightbox-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .image-lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+        .archive-img-wrap {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            cursor: zoom-in;
+        }
+
+        .archive-img-wrap img {
+            width: 100%;
+            aspect-ratio: 9/16;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s;
+        }
+
+        .archive-img-wrap:hover img { transform: scale(1.03); }
+
+        .archive-img-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px;
+            background: rgba(0,0,0,0.55);
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .archive-img-wrap:hover .archive-img-actions { opacity: 1; }
+
+        .archive-img-actions .btn-small {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            color: #333;
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .copy-toggle-section {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .copy-toggle-section label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .copy-toggle-section input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        .copy-prompt-toggle {
+            font-size: 12px;
+            color: var(--accent-blue);
+            cursor: pointer;
+            margin-top: 8px;
+            user-select: none;
+        }
+
+        .copy-prompt-preview {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .copy-prompt-preview.show { display: block; }
+
+        .copy-result-card {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .copy-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .copy-result-header span {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .copy-text-display {
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🐰</div>
+            <div class="logo-text">
+                <h1>豆包AI发送工具</h1>
+                <span>Longlongtu · 图片 + 提示词一键发送给豆包APP</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span id="browserInfo" class="auth-status" title="当前使用的客户端" style="display:none;">
+                <span>🌐</span>
+                <span id="browserInfoText"></span>
+            </span>
+            <span id="authStatus" class="auth-status" title="登录后系统会自动保存会话">
+                <span class="auth-dot"></span>
+                <span id="authStatusText">检查中...</span>
+            </span>
+            <button class="btn-text" id="clearAuthBtn" style="display:none;" onclick="clearAuthState()">清除登录</button>
+        </div>
+    </header>
+
+    <div id="edgeCdpHint" class="edge-cdp-hint">
+        <div class="hint-title">💡 要控制豆包 APP，必须先以调试模式启动</div>
+        <div>当前检测到豆包 APP 正在运行，但<strong>未开启远程调试端口</strong>，程序无法像按键精灵一样操作它。请按以下步骤操作：</div>
+        <ol style="margin: 8px 0 8px 18px;">
+            <li>先关闭豆包 APP 窗口</li>
+            <li>双击项目目录中的 <code>start-doubao-app.bat</code>，或在命令行运行：</li>
+        </ol>
+        <div style="background: rgba(0,0,0,0.04); padding: 10px; border-radius: 6px; margin: 8px 0;">
+            <code id="edgeCdpCommand">"C:\Users\PC\AppData\Local\Doubao\Application\app\Doubao.exe" --remote-debugging-port=9223</code>
+        </div>
+        <div>在启动的豆包 APP 中登录账号，保持窗口打开，再点击「发送给豆包」，程序就会自动完成新建会话、上传图片、填入提示词、点击发送。</div>
+    </div>
+
+    <main class="main-container">
+        <section class="left-panel">
+            <div class="card">
+                <h2>📷 参考图片</h2>
+
+                <div class="url-fetch-section">
+                    <div style="font-size:13px;color:var(--text-secondary);">或从网页链接获取笔记图片</div>
+                    <div class="url-input-row">
+                        <input type="text" id="urlInput" class="url-input" placeholder="粘贴小红书等网页链接...">
+                        <button class="btn-text" id="fetchUrlBtn" onclick="fetchUrlImages()">获取图片</button>
+                    </div>
+                </div>
+
+                <div id="dropZone" class="drop-zone">
+                    <span class="icon">+</span>
+                    <div>点击或拖拽上传参考图片</div>
+                    <div style="font-size:12px;margin-top:6px;opacity:0.7">支持 JPG / PNG / WEBP，最多 20 张</div>
+                </div>
+                <input type="file" id="fileInput" multiple accept="image/*" hidden>
+                <div id="imagePreviewList" class="image-preview-list"></div>
+            </div>
+        </section>
+
+        <section class="right-panel">
+            <div class="card">
+                <h2>✍️ 提示词</h2>
+
+                <div class="template-row">
+                    <select id="templateSelect" class="template-select" onchange="loadTemplate()">
+                        <option value="">选择提示词模板...</option>
+                    </select>
+                    <button class="btn-text" onclick="openSaveTemplateModal()">保存为模板</button>
+                    <button class="btn-text" onclick="deleteCurrentTemplate()">删除</button>
+                </div>
+
+                <textarea id="promptInput" class="prompt-textarea" placeholder="请输入你想让豆包生成的提示词...
+
+例如：
+请分析我上传的参考图片，仿照其风格生成一组竖版9:16小红书图文。"></textarea>
+
+                <div class="copy-toggle-section">
+                    <label>
+                        <input type="checkbox" id="generateCopyCheckbox" checked>
+                        <span>📝 生成图片后自动生成小红书笔记文案</span>
+                    </label>
+                    <label style="margin-top:8px;display:block;">
+                        <input type="checkbox" id="publishXhsCheckbox" checked>
+                        <span>🚀 拿到图片和文案后自动发布到小红书</span>
+                    </label>
+                    <label style="margin-top:8px;display:block;opacity:0.85;">
+                        <input type="checkbox" id="safeModeCheckbox">
+                        <span>🛡️ 安全模式：只填表单不自动点发布（首次调试推荐）</span>
+                    </label>
+                    <div class="copy-prompt-toggle" onclick="toggleCopyPromptPreview()">查看文案提示词 ▾</div>
+                    <div id="copyPromptPreview" class="copy-prompt-preview"></div>
+                </div>
+
+                <button id="generateBtn" class="btn-primary" onclick="startGeneration()">
+                    🚀 发送给豆包
+                </button>
+
+                <button id="debugXhsBtn" class="btn-text" style="width:100%;margin-top:10px;padding:10px;" onclick="debugXhsPage()">
+                    🔍 仅调试小红书发布页（不发送豆包）
+                </button>
+
+                <button id="loginXhsBtn" class="btn-text" style="width:100%;margin-top:8px;padding:10px;border-color:var(--accent-blue);color:var(--accent-blue);" onclick="loginXhs()">
+                    🔐 先登录小红书（保存会话，推荐首次使用）
+                </button>
+
+                <div id="progressSection" class="progress-section">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <div id="progressText" class="progress-text">准备中...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🖼️ 生成结果</h2>
+                <div id="resultsArea">
+                    <div class="empty-tip">发送完成后，请在豆包 APP 中查看生成结果。</div>
+                </div>
+                <div id="archiveInfo" style="margin-top:14px;display:none;"></div>
+            </div>
+
+            <div class="card">
+                <h2>📦 历史归档</h2>
+                <div id="archiveListArea">
+                    <div class="archive-empty">暂无归档记录</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="saveTemplateModal" class="modal-overlay">
+        <div class="modal">
+            <h3>保存提示词模板</h3>
+            <input type="text" id="newTemplateName" placeholder="模板名称，例如：Longlongtu 默认风格">
+            <textarea id="newTemplateContent" placeholder="提示词内容"></textarea>
+            <div class="modal-actions">
+                <button class="btn-text" onclick="closeModal()">取消</button>
+                <button class="btn-text" style="color:var(--accent-blue);border-color:var(--accent-blue);" onclick="confirmSaveTemplate()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="imageLightbox" class="image-lightbox-overlay" onclick="closeImageLightbox(event)">
+        <div class="image-lightbox" onclick="event.stopPropagation()">
+            <button class="image-lightbox-close" onclick="closeImageLightbox()" title="关闭">×</button>
+            <img id="lightboxImage" src="" alt="图片预览">
+            <div class="image-lightbox-toolbar">
+                <a id="lightboxDownload" class="btn-small" href="#" download>💾 另存为</a>
+                <button class="btn-small" onclick="openLightboxImageInNewTab()">↗ 打开原图</button>
+                <button class="btn-small" onclick="closeImageLightbox()">✕ 关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==================== 状态 ====================
+        const state = {
+            referenceImages: [],
+            templates: [],
+            currentTemplateId: null,
+            archives: []
+        };
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initUpload();
+            loadTemplates();
+            loadCopyPrompt();
+            checkAuthStatus();
+            loadArchives();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeImageLightbox();
+            });
+        });
+
+        // ==================== 图片上传 ====================
+        function initUpload() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+
+            dropZone.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+        }
+
+        async function handleFiles(files) {
+            if (!files || files.length === 0) return;
+
+            const formData = new FormData();
+            for (const f of files) {
+                if (f.type.startsWith('image/')) {
+                    formData.append('images', f);
+                }
+            }
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.success) {
+                    state.referenceImages.push(...data.files);
+                    renderImagePreviews();
+                    showToast(`已上传 ${data.files.length} 张图片`, 'success');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (err) {
+                showToast('上传失败: ' + err.message, 'error');
+            }
+        }
+
+        async function fetchUrlImages() {
+            const input = document.getElementById('urlInput');
+            const rawText = input.value.trim();
+            if (!rawText) {
+                showToast('请输入网页链接', 'error');
+                return;
+            }
+
+            // 从粘贴的文本中提取第一个 URL（兼容小红书分享文案）
+            let url = rawText;
+            const urlMatch = rawText.match(/https?:\/\/[^\s"'<>]+/i);
+            if (urlMatch) {
+                url = urlMatch[0];
+            }
+
+            // 去除 URL 末尾的中文标点或多余字符
+            url = url.replace(/[\u4e00-\u9fa5\uff0c\u3002\uff1b\uff1a\uff1f\uff01\uff08\uff09\u300a\u300b\u3010\u3011\u3001\uff5e]+$/, '');
+
+            if (!/^https?:\/\//i.test(url)) {
+                showToast('未能从输入中提取有效链接，请直接粘贴 URL', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('fetchUrlBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '获取中...';
+
+            try {
+                const res = await fetch('/api/fetch-url-images', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+
+                if (data.success && data.files && data.files.length > 0) {
+                    state.referenceImages.push(...data.files);
+                    renderImagePreviews();
+                    input.value = '';
+                    showToast(`已从链接获取 ${data.files.length} 张图片`, 'success');
+                } else {
+                    throw new Error(data.error || '未获取到图片');
+                }
+            } catch (err) {
+                showToast('获取图片失败: ' + err.message, 'error', 6000);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagePreviewList');
+            container.innerHTML = state.referenceImages.map((img, i) => `
+                <div class="preview-item">
+                    <img src="${img.url}" alt="${img.originalName}">
+                    ${img.sourceUrl ? '<span style="position:absolute;top:4px;left:4px;background:var(--accent-blue);color:white;font-size:10px;padding:2px 6px;border-radius:4px;">链接</span>' : ''}
+                    <button class="remove" onclick="removeImage(${i})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(index) {
+            state.referenceImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        // ==================== 模板管理 ====================
+        async function loadTemplates() {
+            try {
+                const res = await fetch('/api/prompt-templates');
+                const data = await res.json();
+                if (data.success) {
+                    state.templates = data.templates;
+                    renderTemplateSelect();
+                }
+            } catch (err) {
+                console.error('加载模板失败:', err);
+            }
+        }
+
+        function renderTemplateSelect() {
+            const select = document.getElementById('templateSelect');
+            select.innerHTML = '<option value="">选择提示词模板...</option>' +
+                state.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+
+            if (state.currentTemplateId) {
+                select.value = state.currentTemplateId;
+            }
+        }
+
+        function loadTemplate() {
+            const select = document.getElementById('templateSelect');
+            const id = select.value;
+            state.currentTemplateId = id || null;
+
+            if (id) {
+                const t = state.templates.find(x => x.id === id);
+                if (t) {
+                    document.getElementById('promptInput').value = t.content;
+                }
+            }
+        }
+
+        function openSaveTemplateModal() {
+            const content = document.getElementById('promptInput').value.trim();
+            if (!content) {
+                showToast('提示词内容为空，无法保存', 'error');
+                return;
+            }
+
+            const current = state.currentTemplateId ? state.templates.find(t => t.id === state.currentTemplateId) : null;
+            document.getElementById('newTemplateName').value = current ? current.name : '';
+            document.getElementById('newTemplateContent').value = content;
+            document.getElementById('saveTemplateModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('saveTemplateModal').classList.remove('active');
+        }
+
+        async function confirmSaveTemplate() {
+            const name = document.getElementById('newTemplateName').value.trim();
+            const content = document.getElementById('newTemplateContent').value.trim();
+
+            if (!name) {
+                showToast('请输入模板名称', 'error');
+                return;
+            }
+            if (!content) {
+                showToast('提示词内容不能为空', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/prompt-templates', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: state.currentTemplateId,
+                        name,
+                        content
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    state.currentTemplateId = data.template.id;
+                    await loadTemplates();
+                    document.getElementById('templateSelect').value = data.template.id;
+                    closeModal();
+                    showToast('模板已保存', 'success');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (err) {
+                showToast('保存模板失败: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteCurrentTemplate() {
+            if (!state.currentTemplateId) {
+                showToast('请先选择一个模板', 'error');
+                return;
+            }
+            if (!confirm('确定要删除这个提示词模板吗？')) return;
+
+            try {
+                const res = await fetch(`/api/prompt-templates/${state.currentTemplateId}`, { method: 'DELETE' });
+                const data = await res.json();
+
+                if (data.success) {
+                    state.currentTemplateId = null;
+                    await loadTemplates();
+                    document.getElementById('templateSelect').value = '';
+                    showToast('模板已删除', 'success');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (err) {
+                showToast('删除模板失败: ' + err.message, 'error');
+            }
+        }
+
+        // ==================== 文案提示词 ====================
+        async function loadCopyPrompt() {
+            try {
+                const res = await fetch('/api/copy-prompt');
+                const data = await res.json();
+                if (data.success && data.prompt) {
+                    document.getElementById('copyPromptPreview').textContent = data.prompt;
+                }
+            } catch (err) {
+                console.error('加载文案提示词失败:', err);
+            }
+        }
+
+        function toggleCopyPromptPreview() {
+            const el = document.getElementById('copyPromptPreview');
+            const toggle = document.querySelector('.copy-prompt-toggle');
+            if (el.classList.contains('show')) {
+                el.classList.remove('show');
+                toggle.textContent = '查看文案提示词 ▾';
+            } else {
+                el.classList.add('show');
+                toggle.textContent = '收起文案提示词 ▴';
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('文案已复制到剪贴板', 'success');
+            }).catch(() => {
+                // 降级方案
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('文案已复制到剪贴板', 'success');
+            });
+        }
+
+        // ==================== 登录状态 ====================
+        async function checkAuthStatus() {
+            try {
+                const res = await fetch('/api/auth-status');
+                const data = await res.json();
+                updateAuthUI(data.authenticated, data.info, data.app, data.cdpOpen);
+            } catch (err) {
+                updateAuthUI(false, null, null, false);
+            }
+        }
+
+        function updateAuthUI(authenticated, info, app, cdpOpen) {
+            const statusEl = document.getElementById('authStatus');
+            const textEl = document.getElementById('authStatusText');
+            const clearBtn = document.getElementById('clearAuthBtn');
+            const browserInfoEl = document.getElementById('browserInfo');
+            const browserInfoText = document.getElementById('browserInfoText');
+            const hintEl = document.getElementById('edgeCdpHint');
+            const cmdEl = document.getElementById('edgeCdpCommand');
+
+            // 更新豆包APP 调试命令路径
+            if (app && app.appExe) {
+                cmdEl.textContent = `"${app.appExe}" --remote-debugging-port=9223`;
+            }
+
+            // 显示/隐藏 CDP 提示
+            if (app && app.appRunning && !cdpOpen) {
+                hintEl.classList.add('show');
+            } else {
+                hintEl.classList.remove('show');
+            }
+
+            // 显示客户端信息
+            if (app) {
+                browserInfoEl.style.display = 'inline-flex';
+                if (cdpOpen) {
+                    browserInfoText.textContent = '豆包APP（已连接）';
+                    browserInfoEl.title = '已检测到可连接的豆包 APP，将复用你桌面上已打开的豆包 APP 窗口';
+                    browserInfoEl.style.background = 'rgba(82, 196, 26, 0.15)';
+                    browserInfoEl.style.color = '#389e0d';
+                } else if (app.appRunning) {
+                    browserInfoText.textContent = '豆包APP（运行中/未连接）';
+                    browserInfoEl.title = '检测到豆包 APP 正在运行，但未开启远程调试端口。如需复用该窗口，请关闭后按提示以调试模式启动。';
+                    browserInfoEl.style.background = 'rgba(255, 193, 7, 0.15)';
+                    browserInfoEl.style.color = '#d48806';
+                } else {
+                    browserInfoText.textContent = '豆包APP';
+                    browserInfoEl.title = '当前使用豆包 APP，点击开始生成时会连接';
+                    browserInfoEl.style.background = '';
+                    browserInfoEl.style.color = '';
+                }
+            }
+
+            if (authenticated) {
+                statusEl.classList.add('authenticated');
+                if (cdpOpen) {
+                    textEl.textContent = '已连接豆包APP（复用当前窗口）';
+                } else {
+                    textEl.textContent = '已连接';
+                }
+                clearBtn.style.display = 'none';
+            } else {
+                statusEl.classList.remove('authenticated');
+                if (app && app.appRunning && !cdpOpen) {
+                    textEl.textContent = '豆包APP 运行中（未开启调试端口）';
+                } else if (app && !app.appRunning) {
+                    textEl.textContent = '豆包APP 未运行';
+                } else if (app) {
+                    textEl.textContent = '未连接豆包APP';
+                } else {
+                    textEl.textContent = '未连接';
+                }
+                clearBtn.style.display = 'none';
+            }
+        }
+
+        async function clearAuthState() {
+            if (!confirm('确定要清除已保存的登录状态吗？下次运行将需要重新登录/同步豆包。')) return;
+            try {
+                const res = await fetch('/api/clear-auth', { method: 'POST' });
+                const data = await res.json();
+                showToast(data.message, 'info');
+                checkAuthStatus();
+            } catch (err) {
+                showToast('清除失败：' + err.message, 'error');
+            }
+        }
+
+        // ==================== 发送给豆包 ====================
+        async function startGeneration() {
+            if (state.referenceImages.length === 0) {
+                showToast('请先上传至少1张参考图片', 'error');
+                return;
+            }
+
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) {
+                showToast('请输入提示词', 'error');
+                return;
+            }
+
+            const generateCopy = document.getElementById('generateCopyCheckbox').checked;
+            const publishXhs = document.getElementById('publishXhsCheckbox').checked;
+            const safeMode = document.getElementById('safeModeCheckbox').checked;
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ 正在操作豆包APP...';
+
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('progressFill').style.width = '5%';
+            document.getElementById('progressText').textContent = (generateCopy && publishXhs)
+                ? '步骤 1/3：连接豆包APP，生成图片 + 文案 + 发布小红书（预计3-5分钟）...'
+                : (generateCopy ? '步骤 1/2：连接豆包APP，生成图片 + 文案（预计2-4分钟）...' : '连接豆包APP...');
+
+            try {
+                const res = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        images: state.referenceImages.map(i => i.path),
+                        prompt: prompt,
+                        waitResult: true,
+                        timeout: 180000,
+                        generateCopy: generateCopy,
+                        publishXhs: publishXhs,
+                        safeMode: safeMode
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('progressFill').style.width = '100%';
+                    document.getElementById('progressText').textContent = '✅ ' + data.message;
+                    showToast(data.message, 'success', 5000);
+                    renderResults(data.generatedImages || [], data.archive, data.copyText, data.copyError, data.publishResult, data.publishError);
+                    await loadArchives();
+                } else {
+                    throw new Error(data.error || '请求失败');
+                }
+            } catch (err) {
+                showToast('发送失败: ' + err.message, 'error', 8000);
+            } finally {
+                resetGenerateButton();
+            }
+        }
+
+        function renderResults(images, archive, copyText, copyError, publishResult, publishError) {
+            const area = document.getElementById('resultsArea');
+            let html = '';
+
+            if (!images || images.length === 0) {
+                html += '<div class="empty-tip">发送完成，未检测到生成图片，请在豆包 APP 中查看。</div>';
+            } else {
+                html += `
+                    <div class="results-grid">
+                        ${images.map((img, i) => `
+                            <div class="result-item">
+                                <img src="${img.localUrl}" alt="生成图片 ${i + 1}" style="cursor:zoom-in;" onclick="openImageLightbox('${img.localUrl}', '${escapeHtml(img.filename)}')">
+                                <div class="actions">
+                                    <button class="btn-small" onclick="openImageLightbox('${img.localUrl}', '${escapeHtml(img.filename)}')">预览</button>
+                                    <a class="btn-small" href="${img.localUrl}" download="${escapeHtml(img.filename)}">下载</a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // 文案结果
+            if (copyText) {
+                html += `
+                    <div class="copy-result-card">
+                        <div class="copy-result-header">
+                            <span>📝 小红书笔记文案</span>
+                            <button class="btn-small" onclick="copyToClipboard(document.getElementById('copyTextDisplay').textContent)" style="border-color:var(--accent-blue);color:var(--accent-blue);">📋 复制文案</button>
+                        </div>
+                        <div id="copyTextDisplay" class="copy-text-display">${escapeHtml(copyText)}</div>
+                    </div>
+                `;
+            } else if (copyError) {
+                html += `
+                    <div class="copy-result-card">
+                        <div class="copy-result-header">
+                            <span>📝 小红书笔记文案</span>
+                        </div>
+                        <div style="font-size:13px;color:#999;padding:10px;">文案生成失败：${escapeHtml(copyError)}</div>
+                    </div>
+                `;
+            }
+
+            // 小红书发布结果
+            if (publishResult) {
+                html += `
+                    <div class="copy-result-card">
+                        <div class="copy-result-header">
+                            <span>🚀 小红书发布状态</span>
+                            <span class="btn-small" style="border-color:${publishResult.published ? 'var(--accent-green)' : '#f59e0b'};color:${publishResult.published ? 'var(--accent-green)' : '#f59e0b'};">${publishResult.published ? '✅ 已发布' : (publishResult.safeMode ? '🛡️ 安全模式' : '⏳ 待确认')}</span>
+                        </div>
+                        <div style="font-size:13px;color:var(--text-secondary);padding:10px;line-height:1.6;">
+                            <div>标题：${escapeHtml(publishResult.title || '')}</div>
+                            <div style="margin-top:6px;">正文：${escapeHtml(publishResult.body ? publishResult.body.substring(0, 80) + '...' : '')}</div>
+                            ${publishResult.safeMode ? '<div style="color:#2563eb;margin-top:6px;">安全模式：已填写表单并上传图片，请在小红书窗口中手动检查并点击发布。</div>' : ''}
+                            ${publishError ? `<div style="color:#e11d48;margin-top:6px;">异常：${escapeHtml(publishError)}</div>` : ''}
+                            ${publishResult.error ? `<div style="color:#e11d48;margin-top:6px;">错误：${escapeHtml(publishResult.error)}</div>` : ''}
+                            ${publishResult.needLogin ? '<div style="color:#2563eb;margin-top:6px;">首次登录：已弹出浏览器窗口，请扫码/登录后自动继续。</div>' : ''}
+                        </div>
+                        ${renderDebugScreenshots(publishResult.debugScreenshots)}
+                    </div>
+                `;
+            }
+
+            area.innerHTML = html;
+
+            const archiveInfo = document.getElementById('archiveInfo');
+            if (archive) {
+                archiveInfo.style.display = 'block';
+                archiveInfo.innerHTML = `
+                    <div style="font-size:13px;color:var(--text-secondary);padding:10px;background:var(--bg-primary);border-radius:8px;border:1px solid var(--border-color);">
+                        <div style="font-weight:600;margin-bottom:4px;">📦 本次已归档</div>
+                        <div>时间：${escapeHtml(archive.timestamp)}</div>
+                        <div>原图 ${archive.originalCount} 张，生成图 ${archive.generatedCount} 张${archive.hasCopyText ? '，含文案' : ''}${archive.published ? '，已发布到小红书' : ''}</div>
+                        <a class="btn-small" href="${archive.path}" target="_blank" style="margin-top:8px;display:inline-block;">打开归档目录</a>
+                    </div>
+                `;
+            } else {
+                archiveInfo.style.display = 'none';
+            }
+        }
+
+        // ==================== 归档管理 ====================
+        async function loadArchives() {
+            try {
+                const res = await fetch('/api/archives');
+                const data = await res.json();
+                if (data.success) {
+                    state.archives = data.archives || [];
+                    renderArchives();
+                }
+            } catch (err) {
+                console.error('加载归档失败:', err);
+            }
+        }
+
+        function renderArchives() {
+            const area = document.getElementById('archiveListArea');
+            if (!state.archives || state.archives.length === 0) {
+                area.innerHTML = '<div class="archive-empty">暂无归档记录</div>';
+                return;
+            }
+
+            area.innerHTML = `
+                <div class="archive-list">
+                    ${state.archives.map((a, idx) => `
+                        <div class="archive-item" onclick="showArchiveDetail(${idx})">
+                            <div class="archive-item-header">
+                                <span class="archive-item-time">${escapeHtml(a.timestampLocal || a.timestamp)}</span>
+                                <span class="archive-item-counts">原图 ${a.originalCount} · 生成 ${a.generatedCount}${a.copyText ? ' · 📝文案' : ''}${a.published ? ' · 🚀已发布' : ''}</span>
+                            </div>
+                            <div class="archive-item-prompt">${escapeHtml(a.prompt || '')}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showArchiveDetail(index) {
+            const a = state.archives[index];
+            if (!a) return;
+            const area = document.getElementById('archiveListArea');
+            const originalImages = a.originals.map((f, i) => renderArchiveImage(`/archive/${a.id}/originals/${f.filename}`, f.filename, `原图 ${i + 1}`)).join('');
+            const generatedImages = a.generated.map((f, i) => renderArchiveImage(`/archive/${a.id}/generated/${f.filename}`, f.filename, `生成图 ${i + 1}`)).join('');
+
+            const copySection = a.copyText ? `
+                <div style="font-size:13px;font-weight:600;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center;">
+                    <span>📝 小红书笔记文案</span>
+                    <button class="btn-small" onclick="copyToClipboard(${JSON.stringify(a.copyText)})" style="border-color:var(--accent-blue);color:var(--accent-blue);">📋 复制</button>
+                </div>
+                <div class="copy-text-display">${escapeHtml(a.copyText)}</div>
+            ` : '';
+
+            const publishSection = (a.generatedCount > 0) ? `
+                <div style="font-size:13px;font-weight:600;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center;">
+                    <span>🚀 小红书发布状态</span>
+                    <button class="btn-small" onclick="republishToXhs('${a.id}', this)" style="border-color:var(--accent-green);color:var(--accent-green);">🚀 重新发布</button>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);padding:10px;background:var(--bg-primary);border-radius:8px;border:1px solid var(--border-color);line-height:1.6;">
+                    ${a.published
+                        ? `<div style="color:var(--accent-green);">✅ 已发布到小红书</div>`
+                        : `<div>未发布 / 发布失败</div>`}
+                    ${a.published && a.published.title ? `<div style="margin-top:6px;">标题：${escapeHtml(a.published.title)}</div>` : ''}
+                </div>
+            ` : '';
+
+            area.innerHTML = `
+                <div style="margin-bottom:12px;">
+                    <button class="btn-small" onclick="event.stopPropagation();renderArchives()">← 返回列表</button>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6;">
+                    <div><strong>时间：</strong>${escapeHtml(a.timestampLocal || a.timestamp)}</div>
+                    <div><strong>提示词：</strong></div>
+                    <div style="white-space:pre-wrap;background:var(--bg-primary);padding:10px;border-radius:8px;border:1px solid var(--border-color);margin-top:6px;">${escapeHtml(a.prompt || '')}</div>
+                </div>
+                <div style="font-size:13px;font-weight:600;margin:14px 0 8px;">原图</div>
+                <div class="archive-detail-grid">${originalImages || '<div class="archive-empty">无原图</div>'}</div>
+                <div style="font-size:13px;font-weight:600;margin:14px 0 8px;">生成图</div>
+                <div class="archive-detail-grid">${generatedImages || '<div class="archive-empty">无生成图</div>'}</div>
+                ${copySection}
+                ${publishSection}
+            `;
+        }
+
+        async function republishToXhs(archiveId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ 发布中...';
+            try {
+                const res = await fetch('/api/publish-xhs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ archiveId })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message, 'success', 5000);
+                    await loadArchives();
+                    // 刷新详情页
+                    const idx = state.archives.findIndex(a => a.id === archiveId);
+                    if (idx >= 0) showArchiveDetail(idx);
+                } else {
+                    throw new Error(data.error || '发布失败');
+                }
+            } catch (err) {
+                showToast('小红书发布失败: ' + err.message, 'error', 8000);
+                btn.disabled = false;
+                btn.textContent = '🚀 重新发布';
+            }
+        }
+
+        function renderArchiveImage(src, filename, altText) {
+            return `
+                <div class="archive-img-wrap" onclick="openImageLightbox('${src}', '${escapeHtml(filename)}')" title="点击预览">
+                    <img src="${src}" alt="${escapeHtml(altText)}">
+                    <div class="archive-img-actions" onclick="event.stopPropagation()">
+                        <a class="btn-small" href="${src}" download="${escapeHtml(filename)}" title="另存为">💾</a>
+                        <button class="btn-small" onclick="openImageInNewTab('${src}')" title="打开原图">↗</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openImageLightbox(src, filename) {
+            const overlay = document.getElementById('imageLightbox');
+            const img = document.getElementById('lightboxImage');
+            const download = document.getElementById('lightboxDownload');
+            img.src = src;
+            download.href = src;
+            download.download = filename || 'image';
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageLightbox(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const overlay = document.getElementById('imageLightbox');
+            overlay.classList.remove('active');
+            document.getElementById('lightboxImage').src = '';
+            document.body.style.overflow = '';
+        }
+
+        function openLightboxImageInNewTab() {
+            const src = document.getElementById('lightboxImage').src;
+            if (src) openImageInNewTab(src);
+        }
+
+        function openImageInNewTab(src) {
+            window.open(src, '_blank');
+        }
+
+        async function debugXhsPage() {
+            const btn = document.getElementById('debugXhsBtn');
+            btn.disabled = true;
+            btn.textContent = '🔍 正在打开小红书页面...';
+            try {
+                const res = await fetch('/api/debug-xhs', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message, data.pageInfo.isLoginPage ? 'warning' : 'success', 5000);
+                    renderXhsDebugInfo(data.pageInfo);
+                } else {
+                    throw new Error(data.error || '调试失败');
+                }
+            } catch (err) {
+                showToast('小红书调试失败: ' + err.message, 'error', 8000);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 仅调试小红书发布页（不发送豆包）';
+            }
+        }
+
+        async function loginXhs() {
+            const btn = document.getElementById('loginXhsBtn');
+            btn.disabled = true;
+            btn.textContent = '🔐 正在等待登录，请在新窗口中操作...';
+            try {
+                const res = await fetch('/api/login-xhs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ timeout: 600000 })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message, 'success', 8000);
+                    renderXhsDebugInfo({
+                        isLoginPage: false,
+                        url: data.url || 'https://creator.xiaohongshu.com/publish/publish',
+                        title: '小红书创作服务平台',
+                        fileInputCount: data.hasFileInput ? 1 : 0,
+                        hasTitleInput: data.hasTitleInput,
+                        hasBodyInput: data.hasBodyInput,
+                        hasPublishButton: data.hasPublishButton,
+                        hasFileInput: data.hasFileInput,
+                        bodyTextSample: '登录成功，会话已保存。',
+                        debugScreenshots: data.debugScreenshots
+                    });
+                } else {
+                    throw new Error(data.error || '登录失败');
+                }
+            } catch (err) {
+                showToast('小红书登录失败: ' + err.message, 'error', 10000);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔐 先登录小红书（保存会话，推荐首次使用）';
+            }
+        }
+
+        function renderXhsDebugInfo(pageInfo) {
+            const area = document.getElementById('resultsArea');
+            let html = `
+                <div class="copy-result-card">
+                    <div class="copy-result-header">
+                        <span>🔍 小红书发布页调试信息</span>
+                        <span class="btn-small" style="border-color:${pageInfo.isLoginPage ? '#f59e0b' : 'var(--accent-green)'};color:${pageInfo.isLoginPage ? '#f59e0b' : 'var(--accent-green)'};">${pageInfo.isLoginPage ? '未登录' : '已打开'}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;padding:10px;background:var(--bg-primary);border-radius:8px;border:1px solid var(--border-color);overflow:auto;max-height:300px;">
+                        <div><strong>URL：</strong>${escapeHtml(pageInfo.url)}</div>
+                        <div><strong>标题：</strong>${escapeHtml(pageInfo.title)}</div>
+                        <div><strong>文件输入框：</strong>${pageInfo.fileInputCount} 个</div>
+                        <div><strong>标题输入框：</strong>${pageInfo.hasTitleInput ? '✅' : '❌'}</div>
+                        <div><strong>正文输入框：</strong>${pageInfo.hasBodyInput ? '✅' : '❌'}</div>
+                        <div><strong>发布按钮：</strong>${pageInfo.hasPublishButton ? '✅' : '❌'}</div>
+                        <div><strong>按钮文本：</strong>${escapeHtml((pageInfo.buttonTexts || []).join(' / '))}</div>
+                        <div style="margin-top:8px;"><strong>页面文本片段：</strong></div>
+                        <div style="white-space:pre-wrap;word-break:break-word;margin-top:4px;">${escapeHtml(pageInfo.bodyTextSample)}</div>
+                    </div>
+                    ${renderDebugScreenshots(pageInfo.debugScreenshots)}
+                </div>
+            `;
+            area.innerHTML = html;
+        }
+
+        function renderDebugScreenshots(screenshots) {
+            if (!screenshots || screenshots.length === 0) return '';
+            const items = screenshots.map(s => {
+                const url = '/debug/' + escapeHtml(pathBasename(s));
+                return `
+                    <div class="archive-img-wrap" style="aspect-ratio:16/9;" onclick="openImageLightbox('${url}', 'debug.png')">
+                        <img src="${url}" alt="调试截图" style="aspect-ratio:16/9;">
+                    </div>
+                `;
+            }).join('');
+            return `
+                <div style="font-size:13px;font-weight:600;margin:14px 0 8px;">调试截图</div>
+                <div class="archive-detail-grid">${items}</div>
+            `;
+        }
+
+        function pathBasename(p) {
+            if (!p) return '';
+            return p.replace(/\\/g, '/').split('/').pop();
+        }
+
+        function resetGenerateButton() {
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = false;
+            btn.innerHTML = '🚀 发送给豆包';
+        }
+
+        // ==================== 工具函数 ====================
+        function showToast(msg, type = 'info', duration = 3500) {
+            const container = document.getElementById('toastContainer');
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), duration);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
